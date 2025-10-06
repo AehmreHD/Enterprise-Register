@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <title>Enterprise Register 0.25</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+      }
+
+      body {
+        background-color: rgb(70, 70, 70);
+        font-family: 'Comfortaa', sans-serif;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      h1 {
+        font-family: 'Conthrax', sans-serif;
+        margin-top: 30px;
+        margin-bottom: 60px;
+        text-align: center;
+      }
+
+      main {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+      }
+
+      .login-div {
+        width: 400px;
+        max-width: 90%;
+        height: auto;
+        background-color: rgba(0, 0, 0, 0.3);
+        border: 2px solid black;
+        border-radius: 10px;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      }
+
+      input[type="text"],
+      input[type="password"] {
+        width: 90%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        text-align: center;
+        outline: none;
+      }
+
+      button {
+        width: 95%;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: bold;
+        background-color: #0078ff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      button:hover {
+        background-color: #3399ff;
+      }
+
+      #message {
+        margin-top: 15px;
+        font-weight: bold;
+        text-align: center;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <h1>Enterprise Register 0.25</h1>
+    </header>
+
+    <main>
+      <div class="login-div">
+        <form>
+          <label for="username">Username</label><br>
+          <input type="text" name="username" id="username" required>
+
+          <label for="password">Password</label><br>
+          <input type="password" name="password" id="password" required>
+
+          <button type="submit">Login</button>
+          <p id="message"></p>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      const form = document.querySelector("form");
+      const messageEl = document.getElementById("message");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault(); // Verhindert Seiten-Neuladen
+
+        const formData = new FormData(form);
+        const username = formData.get("username");
+        const password = formData.get("password");
+
+        const res = await fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const text = await res.text();
+
+        // Anzeige unter dem Button
+        messageEl.innerHTML = text.replace(/<[^>]*>?/gm, "");
+
+        if (res.ok) {
+          if (text.includes("Welcome back") || text.includes("Account created")) {
+            messageEl.style.color = "#00ff88";
+            // 🔹 Öffnet neue Seite in neuem Tab
+            window.open("/start", "_blank");
+          } else {
+            messageEl.style.color = "white";
+          }
+        } else {
+          messageEl.style.color = "#ff5555";
+        }
+      });
+    </script>
+  </body>
+</html>

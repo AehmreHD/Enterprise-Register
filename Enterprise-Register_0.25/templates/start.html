@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Exploiter Register – Start</title>
+  <style>
+    body { background:#222; color:#eee; font-family: Arial, sans-serif; padding: 30px; }
+    h1 { color:#4ef; }
+    form { background:#2b2b2b; padding:16px; border-radius:8px; max-width:800px; margin:auto; }
+    input, textarea, select { width:100%; padding:8px; margin-top:8px; border-radius:4px; border:1px solid #444; background:#111; color:#eee; }
+    label { margin-top:10px; display:block; font-weight:bold; color:#ddd; }
+    .project { background:#1f1f1f; padding:12px; margin:12px auto; max-width:900px; border-radius:6px; }
+    .meta { font-size:0.9em; color:#bbb; }
+    img { max-width:100%; margin-top:8px; border-radius:4px; }
+    a.action { color:#7fcfff; text-decoration:none; margin-right:10px; }
+    .actions { margin-top:8px; }
+  </style>
+</head>
+<body>
+  <h1>Exploiter Register</h1>
+  <p>👤 Eingeloggt als <strong>{{ username }}</strong> | <a href="/logout" style="color:#f88">Logout</a></p>
+
+  <form action="/add_project" method="POST" enctype="multipart/form-data">
+    <label>Eintrag-Titel / Kurzbezeichnung</label>
+    <input type="text" name="project_name" required>
+
+    <label>Player Username</label>
+    <input type="text" name="player_username" placeholder="PlayerNameHere">
+
+    <label>UserId</label>
+    <input type="text" name="user_id" placeholder="12345678">
+
+    <label>Datum (ISO) - optional</label>
+    <input type="text" name="created_iso" placeholder="z. B. 2025-10-06T14:32:05+02:00">
+
+    <label>Server / PlaceId</label>
+    <input type="text" name="place_id" placeholder="PlaceName / 123456789">
+
+    <label>Wann aktiv (UTC)</label>
+    <input type="text" name="active_utc" placeholder="2025-10-06T12:30:00Z">
+
+    <label>Dauer (Minuten)</label>
+    <input type="number" name="duration_minutes" min="0">
+
+    <label>Verdächtiges Verhalten (kurze Beschreibung)</label>
+    <textarea name="suspicious_behavior" rows="2"></textarea>
+
+    <label>Betroffene Systeme (Komma-getrennt)</label>
+    <input type="text" name="affected_systems" placeholder="Lobby, Match-Server #3">
+
+    <label>Aktionen ergriffen</label>
+    <input type="text" name="actions_taken" placeholder="TemporaryBan (24h), ExploitReport">
+
+    <label>Weitere Notizen</label>
+    <textarea name="notes" rows="2"></textarea>
+
+    <label>Reporter (z. B. AdminName)</label>
+    <input type="text" name="reporter">
+
+    <label>Beweise (Logs, Screenshots, Videos) — mehrere Dateien möglich</label>
+    <input type="file" name="evidence" multiple accept="image/*,video/*,text/*">
+
+    <button type="submit" style="margin-top:12px; padding:10px 16px; background:#0a84ff; color:#fff; border:none; border-radius:6px;">Eintrag erstellen</button>
+  </form>
+
+  <hr>
+
+  <!-- Liste der Einträge -->
+  {% for p in projects %}
+    <div class="project">
+      <h3>{{ p['name'] }} {% if p['username'] %} — {{ p['username'] }}{% endif %}</h3>
+      <div class="meta">
+        ID: #{{ "%04d"|format(p['id']) }} |
+        UserId: {{ p['user_id'] or "-" }} |
+        Erstellt: {{ p['created_at'] }} |
+        Server/Place: {{ p['place_id'] or "-" }} |
+        Aktiv (UTC): {{ p['active_utc'] or "-" }} |
+        Dauer: {{ p['duration_minutes'] or "-" }} Minuten
+      </div>
+
+      <p><strong>Verdächtiges Verhalten:</strong> {{ p['suspicious_behavior'] or "-" }}</p>
+      <p><strong>Betroffene Systeme:</strong> {{ p['affected_systems'] or "-" }}</p>
+      <p><strong>Aktionen:</strong> {{ p['actions_taken'] or "-" }}</p>
+      <p><strong>Reporter:</strong> {{ p['reporter'] or "-" }}</p>
+      <p><strong>Notizen:</strong> {{ p['notes'] or "-" }}</p>
+
+      {% if p['evidence_zip'] %}
+        <p><strong>Beweis-Archiv:</strong> <a href="{{ p['evidence_zip'] }}" target="_blank">Download ZIP</a></p>
+        <p><strong>Beweis-Hash (SHA256):</strong> {{ p['evidence_hash'] }}</p>
+      {% endif %}
+
+      <div class="actions">
+        <a class="action" href="{{ url_for('edit_project', project_id=p['id']) }}">✏️ Bearbeiten</a>
+        <a class="action delete" href="{{ url_for('delete_project', project_id=p['id']) }}" onclick="return confirm('Wirklich löschen?')">🗑 Löschen</a>
+      </div>
+    </div>
+  {% else %}
+    <p>Noch keine Einträge.</p>
+  {% endfor %}
+
+</body>
+</html>

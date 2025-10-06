@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Eintrag bearbeiten – Exploiter Register</title>
+  <style>
+    body { background:#222; color:#eee; font-family: Arial, sans-serif; padding: 30px; }
+    h1 { color:#4ef; }
+    form { background:#2b2b2b; padding:16px; border-radius:8px; max-width:800px; margin:auto; }
+    input, textarea { width:100%; padding:8px; margin-top:8px; border-radius:4px; border:1px solid #444; background:#111; color:#eee; }
+    label { margin-top:10px; display:block; font-weight:bold; color:#ddd; }
+    button { margin-top:12px; padding:10px 16px; background:#0a84ff; color:#fff; border:none; border-radius:6px; cursor:pointer; }
+    button:hover { background:#3399ff; }
+  </style>
+</head>
+<body>
+
+  <h1>Eintrag bearbeiten</h1>
+  <p>👤 Eingeloggt als <strong>{{ username }}</strong> | <a href="/start" style="color:#4ef">Zurück</a></p>
+
+  <form method="POST" enctype="multipart/form-data">
+
+    <label>Eintrag-Titel</label>
+    <input type="text" name="project_name" value="{{ project['name'] }}">
+
+    <label>Player Username</label>
+    <input type="text" name="player_username" value="{{ project['username'] or '' }}">
+
+    <label>UserId</label>
+    <input type="text" name="user_id" value="{{ project['user_id'] or '' }}">
+
+    <label>Server / PlaceId</label>
+    <input type="text" name="place_id" value="{{ project['place_id'] or '' }}">
+
+    <label>Wann aktiv (UTC)</label>
+    <input type="text" name="active_utc" value="{{ project['active_utc'] or '' }}">
+
+    <label>Dauer (Minuten)</label>
+    <input type="number" name="duration_minutes" value="{{ project['duration_minutes'] or '' }}">
+
+    <label>Verdächtiges Verhalten</label>
+    <textarea name="suspicious_behavior">{{ project['suspicious_behavior'] or '' }}</textarea>
+
+    <label>Betroffene Systeme</label>
+    <input type="text" name="affected_systems" value="{{ project['affected_systems'] or '' }}">
+
+    <label>Aktionen ergriffen</label>
+    <input type="text" name="actions_taken" value="{{ project['actions_taken'] or '' }}">
+
+    <label>Reporter</label>
+    <input type="text" name="reporter" value="{{ project['reporter'] or '' }}">
+
+    <label>Notizen</label>
+    <textarea name="notes">{{ project['notes'] or '' }}</textarea>
+
+    <label>Neue Beweise hochladen (optional)</label>
+    <input type="file" name="evidence" multiple>
+
+    {% if project['evidence_zip'] %}
+      <p>📎 Aktueller Beweis: <a href="{{ project['evidence_zip'] }}" target="_blank">ZIP öffnen</a></p>
+      <p>Hash: {{ project['evidence_hash'] }}</p>
+    {% endif %}
+
+    <button type="submit">💾 Änderungen speichern</button>
+  </form>
+
+</body>
+</html>
